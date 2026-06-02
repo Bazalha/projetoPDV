@@ -1,0 +1,135 @@
+.dark-content {
+  --background: #0f0c29;
+}
+
+.page-container {
+  padding: 1rem;
+  height: 100%;
+}
+
+.header-toolbar {
+  --background: #0f0c29;
+  --border-width: 0;
+}
+
+.search-toolbar {
+  --background: #0f0c29;
+  --border-width: 0;
+  padding-bottom: 0.5rem;
+}
+
+.custom-searchbar {
+  --background: rgba(255, 255, 255, 0.05);
+  --color: #fff;
+  --placeholder-color: rgba(255, 255, 255, 0.5);
+  --icon-color: rgba(255, 255, 255, 0.5);
+  --border-radius: 12px;
+  --box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.glass-list {
+  background: transparent;
+  padding: 0;
+}
+
+.clickable-item {
+  margin-bottom: 0.8rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.glass-item {
+  --background: transparent;
+  --padding-start: 1rem;
+  --padding-end: 1rem;
+  --padding-top: 0.5rem;
+  --padding-bottom: 0.5rem;
+}
+
+.client-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(79, 172, 254, 0.4);
+}
+
+.avatar-initial {
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+.client-name {
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+  letter-spacing: 0.3px;
+}
+
+.client-details {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 2px;
+  
+  ion-icon {
+    font-size: 0.9rem;
+    color: #4facfe;
+  }
+}
+
+.action-indicator {
+  color: rgba(255, 255, 255, 0.2);
+  font-size: 1.2rem;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 60vh;
+  text-align: center;
+  color: #fff;
+  
+  ion-icon {
+    font-size: 4rem;
+    color: rgba(255, 255, 255, 0.2);
+    margin-bottom: 1rem;
+  }
+  
+  h3 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  
+  p {
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 2rem;
+    max-width: 80%;
+  }
+}
+
+.glow-fab {
+  --box-shadow: 0 4px 15px rgba(0, 242, 254, 0.4);
+}
+
+.loading-spinner {
+  display: block;
+  margin: 2rem auto;
+  transform: scale(1.5);
+}

@@ -1,0 +1,179 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="primary">
+    <ion-title>
+      <ion-icon name="speedometer-outline"></ion-icon>
+      Dashboard
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="fazerLogout()" id="btn-logout">
+        <ion-icon name="log-out-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="dashboard-content">
+  <!-- Welcome -->
+  <div class="welcome-section">
+    <div class="welcome-text">
+      <h1>Olá, {{ usuarioNome }}! 👋</h1>
+      <p>Bem-vindo ao seu Sistema de Vendas</p>
+    </div>
+  </div>
+
+  <ion-spinner *ngIf="carregando" name="crescent" class="loading-spinner"></ion-spinner>
+
+  <div *ngIf="!carregando" class="dashboard-body">
+    <!-- Cards de Resumo -->
+    <div class="cards-grid">
+      <div class="stat-card card-today" (click)="irPara('/vendas/lista')">
+        <div class="card-icon">
+          <ion-icon name="wallet-outline"></ion-icon>
+        </div>
+        <div class="card-info">
+          <span class="card-label">Vendido Hoje</span>
+          <span class="card-value">R$ {{ totalVendidoHoje.toFixed(2) }}</span>
+          <span class="card-footer">{{ quantidadeTransacoesHoje }} transações</span>
+        </div>
+      </div>
+
+      <div class="stat-card card-month" (click)="irPara('/relatorios')">
+        <div class="card-icon">
+          <ion-icon name="trending-up-outline"></ion-icon>
+        </div>
+        <div class="card-info">
+          <span class="card-label">Vendido no Mês</span>
+          <span class="card-value">R$ {{ totalVendidoMes.toFixed(2) }}</span>
+          <span class="card-footer">Relatório mensal</span>
+        </div>
+      </div>
+
+      <div class="stat-card card-stock" (click)="irPara('/cadastros/produtos')">
+        <div class="card-icon">
+          <ion-icon name="cube-outline"></ion-icon>
+        </div>
+        <div class="card-info">
+          <span class="card-label">Estoque Baixo</span>
+          <span class="card-value">{{ produtosBaixoEstoque.length }}</span>
+          <span class="card-footer">produtos em alerta</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ações Rápidas -->
+    <div class="section-title">
+      <ion-icon name="flash-outline"></ion-icon>
+      Ações Rápidas
+    </div>
+
+    <div class="quick-actions">
+      <div class="action-btn action-sale" (click)="irPara('/vendas/nova')">
+        <ion-icon name="add-circle-outline"></ion-icon>
+        <span>Nova Venda</span>
+      </div>
+      <div class="action-btn action-receive" (click)="irPara('/receber')">
+        <ion-icon name="cash-outline"></ion-icon>
+        <span>Receber</span>
+      </div>
+      <div class="action-btn action-products" (click)="irPara('/cadastros/produtos')">
+        <ion-icon name="cube-outline"></ion-icon>
+        <span>Produtos</span>
+      </div>
+      <div class="action-btn action-clients" (click)="irPara('/cadastros/clientes')">
+        <ion-icon name="people-outline"></ion-icon>
+        <span>Clientes</span>
+      </div>
+    </div>
+
+    <!-- Estoque Baixo Alert -->
+    <div *ngIf="produtosBaixoEstoque.length > 0" class="alert-section">
+      <div class="section-title warning">
+        <ion-icon name="warning-outline"></ion-icon>
+        Alerta de Estoque Baixo
+      </div>
+      <div class="alert-list">
+        <div class="alert-item" *ngFor="let produto of produtosBaixoEstoque">
+          <div class="alert-info">
+            <span class="alert-name">{{ produto.nome }}</span>
+            <span class="alert-detail">Código: {{ produto.codigo }}</span>
+          </div>
+          <div class="alert-badge" style="margin-right: 10px;">
+            <span class="badge-stock">{{ produto.quantidade_estoque }} un.</span>
+            <span class="badge-min">mín: {{ produto.quantidade_minima }}</span>
+          </div>
+          <ion-button fill="clear" size="small" color="tertiary" (click)="reporEstoque(produto)" class="repor-btn">
+            <ion-icon name="layers-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu Principal -->
+    <div class="section-title">
+      <ion-icon name="menu-outline"></ion-icon>
+      Menu Principal
+    </div>
+
+    <ion-list class="menu-list" lines="none">
+      <ion-item button (click)="irPara('/vendas/nova')" detail class="menu-item">
+        <div class="menu-icon green" slot="start">
+          <ion-icon name="cart-outline"></ion-icon>
+        </div>
+        <ion-label>
+          <h2>Nova Venda</h2>
+          <p>Iniciar frente de caixa</p>
+        </ion-label>
+      </ion-item>
+
+      <ion-item button (click)="irPara('/vendas/lista')" detail class="menu-item">
+        <div class="menu-icon blue" slot="start">
+          <ion-icon name="receipt-outline"></ion-icon>
+        </div>
+        <ion-label>
+          <h2>Histórico de Vendas</h2>
+          <p>Consultar vendas realizadas</p>
+        </ion-label>
+      </ion-item>
+
+      <ion-item button (click)="irPara('/cadastros/produtos')" detail class="menu-item">
+        <div class="menu-icon purple" slot="start">
+          <ion-icon name="cube-outline"></ion-icon>
+        </div>
+        <ion-label>
+          <h2>Produtos</h2>
+          <p>Gerenciar produtos e estoque</p>
+        </ion-label>
+      </ion-item>
+
+      <ion-item button (click)="irPara('/cadastros/clientes')" detail class="menu-item">
+        <div class="menu-icon orange" slot="start">
+          <ion-icon name="people-outline"></ion-icon>
+        </div>
+        <ion-label>
+          <h2>Clientes</h2>
+          <p>Gerenciar clientes</p>
+        </ion-label>
+      </ion-item>
+
+      <ion-item button (click)="irPara('/receber')" detail class="menu-item">
+        <div class="menu-icon yellow" slot="start">
+          <ion-icon name="cash-outline"></ion-icon>
+        </div>
+        <ion-label>
+          <h2>Recebimentos</h2>
+          <p>Parcelas e pagamentos</p>
+        </ion-label>
+      </ion-item>
+
+      <ion-item button (click)="irPara('/relatorios')" detail class="menu-item">
+        <div class="menu-icon teal" slot="start">
+          <ion-icon name="bar-chart-outline"></ion-icon>
+        </div>
+        <ion-label>
+          <h2>Relatórios</h2>
+          <p>Vendas, estoque e mais</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+  </div>
+</ion-content>

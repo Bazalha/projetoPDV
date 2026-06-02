@@ -1,0 +1,69 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="primary" class="header-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <ion-icon name="cash-outline"></ion-icon>
+      Contas a Receber
+    </ion-title>
+  </ion-toolbar>
+  <ion-toolbar color="primary" class="segment-toolbar">
+    <ion-segment [value]="filtroStatus" (ionChange)="mudarFiltro($event)" class="custom-segment">
+      <ion-segment-button value="todos">
+        <ion-label>Todos</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="pendente">
+        <ion-label>Pendentes</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="recebido">
+        <ion-label>Recebidos</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="dark-content">
+  <div class="page-container">
+    <ion-spinner *ngIf="carregando" class="loading-spinner" color="tertiary"></ion-spinner>
+
+    <div class="empty-state" *ngIf="!carregando && recebimentosFiltrados.length === 0">
+      <ion-icon name="wallet-outline"></ion-icon>
+      <h3>Nenhuma conta</h3>
+      <p>Você não tem contas a receber nesta categoria no momento.</p>
+    </div>
+
+    <ion-list *ngIf="!carregando && recebimentosFiltrados.length > 0" class="glass-list">
+      <ion-item-sliding *ngFor="let item of recebimentosFiltrados">
+        
+        <ion-item class="glass-item" lines="none">
+          <ion-avatar slot="start" class="status-avatar" [ngClass]="item.status">
+            <ion-icon [name]="getStatusIcon(item.status)"></ion-icon>
+          </ion-avatar>
+          <ion-label>
+            <h2 class="client-name">{{ item.cliente_nome }}</h2>
+            <p class="receipt-details">
+              Venda #{{ item.venda_id }} | Venc: {{ item.data_vencimento ? (item.data_vencimento | date:'dd/MM/yyyy') : 'À vista' }}
+            </p>
+            <p class="products-list">
+              <ion-icon name="cube-outline"></ion-icon> {{ item.nomesProdutos || 'Nenhum produto' }}
+            </p>
+            <div class="receipt-stats">
+              <span class="price">R$ {{ item.valor | number:'1.2-2' }}</span>
+              <ion-badge [color]="getStatusColor(item.status)" class="status-badge">
+                {{ item.status | titlecase }}
+              </ion-badge>
+            </div>
+          </ion-label>
+          <ion-icon name="chevron-back-outline" slot="end" class="slide-indicator" *ngIf="item.status !== 'recebido'"></ion-icon>
+        </ion-item>
+
+        <ion-item-options side="end" *ngIf="item.status !== 'recebido'">
+          <ion-item-option color="success" (click)="confirmarRecebimento(item)">
+            <ion-icon slot="icon-only" name="checkmark-done-outline"></ion-icon>
+          </ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+    </ion-list>
+  </div>
+</ion-content>

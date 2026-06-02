@@ -1,0 +1,159 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/dashboard" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <ion-icon name="cart-outline"></ion-icon>
+      Nova Venda
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-badge color="success" *ngIf="carrinho.itens.length > 0">{{ carrinho.itens.length }}</ion-badge>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="venda-content">
+  <!-- Cliente Section -->
+  <div class="section-card">
+    <div class="section-header">
+      <ion-icon name="person-outline"></ion-icon>
+      <span>Cliente</span>
+    </div>
+    <ion-button expand="block" fill="outline" class="client-btn" (click)="selecionarCliente()" *ngIf="!clienteSelecionado">
+      <ion-icon name="add-outline" slot="start"></ion-icon>
+      Selecionar Cliente (Opcional)
+    </ion-button>
+    <div class="selected-client" *ngIf="clienteSelecionado" (click)="selecionarCliente()">
+      <ion-icon name="checkmark-circle" color="success"></ion-icon>
+      <span>{{ clienteSelecionado.nome }}</span>
+      <ion-icon name="create-outline" class="edit-icon"></ion-icon>
+    </div>
+  </div>
+
+  <!-- Search Products -->
+  <div class="section-card">
+    <div class="section-header">
+      <ion-icon name="search-outline"></ion-icon>
+      <span>Buscar Produtos</span>
+    </div>
+    <ion-searchbar
+      [debounce]="250"
+      (ionInput)="buscarProduto($event)"
+      placeholder="Código, nome ou categoria..."
+      class="search-bar">
+    </ion-searchbar>
+
+    <div class="products-list" *ngIf="produtosFiltrados.length > 0">
+      <div class="product-item" *ngFor="let produto of produtosFiltrados" (click)="adicionarProdutoAoCarrinho(produto)">
+        <div class="product-info">
+          <span class="product-name">{{ produto.nome }}</span>
+          <span class="product-meta">
+            <span class="product-code">{{ produto.codigo }}</span>
+            <span class="product-stock" [class.low]="produto.quantidade_estoque <= produto.quantidade_minima">
+              Est: {{ produto.quantidade_estoque }}
+            </span>
+          </span>
+        </div>
+        <div class="product-price">
+          R$ {{ produto.preco_venda.toFixed(2) }}
+        </div>
+        <ion-icon name="add-circle" class="add-icon" color="success"></ion-icon>
+      </div>
+    </div>
+    <div class="empty-state" *ngIf="produtosFiltrados.length === 0 && busca">
+      <ion-icon name="search-outline"></ion-icon>
+      <p>Nenhum produto encontrado</p>
+    </div>
+  </div>
+
+  <!-- Carrinho -->
+  <div class="section-card cart-section" *ngIf="carrinho.itens.length > 0">
+    <div class="section-header">
+      <ion-icon name="cart-outline"></ion-icon>
+      <span>Carrinho ({{ carrinho.itens.length }})</span>
+    </div>
+
+    <div class="cart-list">
+      <div class="cart-item" *ngFor="let item of carrinho.itens; let i = index">
+        <div class="cart-item-info">
+          <span class="cart-item-name">{{ item.produto?.nome }}</span>
+          <span class="cart-item-price">R$ {{ item.produto?.preco_venda?.toFixed(2) }} un.</span>
+        </div>
+        <div class="cart-item-controls">
+          <ion-button fill="clear" size="small" (click)="alterarQuantidade(i, -1)" class="qty-btn">
+            <ion-icon name="remove-circle-outline"></ion-icon>
+          </ion-button>
+          <span class="cart-item-qty">{{ item.quantidade }}</span>
+          <ion-button fill="clear" size="small" (click)="alterarQuantidade(i, 1)" class="qty-btn">
+            <ion-icon name="add-circle-outline"></ion-icon>
+          </ion-button>
+        </div>
+        <div class="cart-item-total">
+          R$ {{ item.subtotal.toFixed(2) }}
+        </div>
+        <ion-button fill="clear" color="danger" size="small" (click)="removerDoCarrinho(i)" class="remove-btn">
+          <ion-icon name="trash-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Totals -->
+    <div class="cart-totals">
+      <div class="total-row">
+        <span>Subtotal</span>
+        <span>R$ {{ carrinho.subtotal.toFixed(2) }}</span>
+      </div>
+      <div class="total-row discount-row">
+        <span>Desconto (R$)</span>
+        <ion-input type="number" [value]="descontoVenda" (ionInput)="aplicarDesconto($event)" min="0" class="discount-input"></ion-input>
+      </div>
+      <div class="total-row grand-total">
+        <span>TOTAL</span>
+        <span>R$ {{ carrinho.total.toFixed(2) }}</span>
+      </div>
+    </div>
+
+    <!-- Pagamento -->
+    <div class="payment-section">
+      <div class="section-header small">
+        <ion-icon name="card-outline"></ion-icon>
+        <span>Forma de Pagamento</span>
+      </div>
+      <div class="payment-options">
+        <div class="payment-option" [class.selected]="tipoPagamento === 'dinheiro'" (click)="tipoPagamento = 'dinheiro'">
+          <ion-icon name="cash-outline"></ion-icon>
+          <span>Dinheiro</span>
+        </div>
+        <div class="payment-option" [class.selected]="tipoPagamento === 'debito'" (click)="tipoPagamento = 'debito'">
+          <ion-icon name="card-outline"></ion-icon>
+          <span>Débito</span>
+        </div>
+        <div class="payment-option" [class.selected]="tipoPagamento === 'credito'" (click)="tipoPagamento = 'credito'">
+          <ion-icon name="card-outline"></ion-icon>
+          <span>Crédito</span>
+        </div>
+        <div class="payment-option" [class.selected]="tipoPagamento === 'pix'" (click)="tipoPagamento = 'pix'">
+          <ion-icon name="qr-code-outline"></ion-icon>
+          <span>PIX</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="height: 100px;"></div>
+</ion-content>
+
+<!-- Floating Finalize Button -->
+<ion-footer class="ion-no-border" *ngIf="carrinho.itens.length > 0">
+  <div class="finalize-bar">
+    <div class="finalize-total">
+      <span class="finalize-label">Total</span>
+      <span class="finalize-value">R$ {{ carrinho.total.toFixed(2) }}</span>
+    </div>
+    <ion-button class="finalize-btn" (click)="finalizarVenda()" [disabled]="carregando">
+      <ion-icon name="checkmark-done-outline" slot="start"></ion-icon>
+      {{ carregando ? 'Processando...' : 'Finalizar Venda' }}
+    </ion-button>
+  </div>
+</ion-footer>

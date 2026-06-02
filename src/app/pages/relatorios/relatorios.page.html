@@ -1,0 +1,104 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="primary" class="header-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <ion-icon name="bar-chart-outline"></ion-icon>
+      Relatórios
+    </ion-title>
+  </ion-toolbar>
+  <ion-toolbar color="primary" class="segment-toolbar">
+    <ion-segment [value]="tipoRelatorio" (ionChange)="mudarAba($event)" class="custom-segment">
+      <ion-segment-button value="vendas">
+        <ion-label>Vendas</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="estoque">
+        <ion-label>Estoque</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="dark-content">
+  <div class="page-container">
+    <ion-spinner *ngIf="carregando" class="loading-spinner" color="tertiary"></ion-spinner>
+
+    <div *ngIf="!carregando">
+      
+      <!-- Relatório de Vendas -->
+      <div *ngIf="tipoRelatorio === 'vendas'" class="report-section">
+        <ion-card class="glass-card stat-card sales-stat">
+          <ion-card-header>
+            <ion-icon name="cash-outline" class="card-icon"></ion-icon>
+            <ion-card-subtitle>Vendas do Mês</ion-card-subtitle>
+            <ion-card-title>R$ {{ vendasMesAtual.total | number:'1.2-2' }}</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <p>{{ vendasMesAtual.quantidade }} transações realizadas no mês atual.</p>
+          </ion-card-content>
+        </ion-card>
+
+        <h3 class="section-title">Produtos Mais Vendidos (Mês)</h3>
+        
+        <div class="empty-state-mini" *ngIf="produtosVendidos.length === 0">
+          <ion-icon name="analytics-outline"></ion-icon>
+          <p>Nenhuma venda registrada este mês.</p>
+        </div>
+
+        <ion-list class="glass-list" *ngIf="produtosVendidos.length > 0">
+          <ion-item *ngFor="let prod of produtosVendidos; let i = index" class="glass-item" lines="none">
+            <div slot="start" class="rank-badge" [class.top-1]="i === 0" [class.top-2]="i === 1" [class.top-3]="i === 2">
+              #{{ i + 1 }}
+            </div>
+            <ion-label>
+              <h2 class="item-title">{{ prod.nome }}</h2>
+              <p class="item-subtitle">{{ prod.quantidade_vendida }} unidades vendidas</p>
+            </ion-label>
+            <div slot="end" class="item-value">
+              R$ {{ prod.receita | number:'1.2-2' }}
+            </div>
+          </ion-item>
+        </ion-list>
+      </div>
+
+      <!-- Relatório de Estoque -->
+      <div *ngIf="tipoRelatorio === 'estoque'" class="report-section">
+        <ion-grid class="stats-grid">
+          <ion-row>
+            <ion-col size="6">
+              <ion-card class="glass-card stat-mini-card">
+                <ion-card-content>
+                  <ion-icon name="cube-outline" color="tertiary"></ion-icon>
+                  <div class="stat-value">{{ estoque.total_produtos }}</div>
+                  <div class="stat-label">Produtos Cadastrados</div>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+            <ion-col size="6">
+              <ion-card class="glass-card stat-mini-card">
+                <ion-card-content>
+                  <ion-icon name="layers-outline" color="success"></ion-icon>
+                  <div class="stat-value">{{ estoque.total_estoque }}</div>
+                  <div class="stat-label">Itens no Estoque</div>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+
+        <ion-card class="glass-card stat-card inventory-stat">
+          <ion-card-header>
+            <ion-icon name="wallet-outline" class="card-icon"></ion-icon>
+            <ion-card-subtitle>Valor Total em Estoque</ion-card-subtitle>
+            <ion-card-title>R$ {{ estoque.valor_estoque | number:'1.2-2' }}</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <p>Este é o valor de venda potencial de todos os produtos ativos no momento.</p>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+    </div>
+  </div>
+</ion-content>

@@ -1,0 +1,66 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <ion-icon name="receipt-outline"></ion-icon>
+      Histórico de Vendas
+    </ion-title>
+  </ion-toolbar>
+  <ion-toolbar color="primary">
+    <ion-searchbar 
+      placeholder="Buscar por cliente ou n°..." 
+      (ionInput)="buscarVenda($event)"
+      [value]="busca"
+      class="custom-searchbar"
+      animated="true">
+    </ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="dark-content">
+  <div class="page-container">
+    <ion-spinner *ngIf="carregando" class="loading-spinner" color="tertiary"></ion-spinner>
+
+    <div *ngIf="!carregando">
+      <div class="empty-state" *ngIf="vendasFiltradas.length === 0">
+        <ion-icon name="receipt-outline"></ion-icon>
+        <h2>Nenhuma venda encontrada</h2>
+        <p>Tente buscar por outro termo ou realize uma nova venda.</p>
+        <ion-button routerLink="/vendas/nova" color="success" class="mt-4">
+          <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+          Nova Venda
+        </ion-button>
+      </div>
+
+      <ion-list class="glass-list" *ngIf="vendasFiltradas.length > 0">
+        <ion-item *ngFor="let venda of vendasFiltradas" class="glass-item sale-item" lines="none">
+          <div slot="start" class="sale-icon-container">
+            <ion-icon name="bag-check-outline" class="sale-icon"></ion-icon>
+            <div class="sale-number">#{{ venda.numero_venda }}</div>
+          </div>
+          
+          <ion-label>
+            <h2 class="item-title">{{ venda.cliente_nome || 'Consumidor Final' }}</h2>
+            <p class="item-subtitle">
+              <ion-icon name="calendar-outline"></ion-icon> {{ venda.data_venda | date:'dd/MM/yyyy HH:mm' }}
+            </p>
+            <p class="products-list">
+              <ion-icon name="cube-outline"></ion-icon> {{ venda.nomesProdutos || 'Nenhum produto' }}
+            </p>
+            <div class="payment-badge" [ngClass]="venda.tipo_pagamento">
+              <ion-icon [name]="venda.tipo_pagamento === 'dinheiro' ? 'cash-outline' : (venda.tipo_pagamento === 'pix' ? 'qr-code-outline' : 'card-outline')"></ion-icon>
+              {{ venda.tipo_pagamento | uppercase }}
+            </div>
+          </ion-label>
+          
+          <div slot="end" class="item-value-container">
+            <div class="item-value">R$ {{ venda.total | number:'1.2-2' }}</div>
+            <div class="status-badge success">Concluída</div>
+          </div>
+        </ion-item>
+      </ion-list>
+    </div>
+  </div>
+</ion-content>
